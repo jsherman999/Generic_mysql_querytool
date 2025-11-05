@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{{ title if title else "MySQL Schema Explorer" }}</title>
+  <script src="https://unpkg.com/htmx.org@1.9.12" integrity="sha384-LvP+F6mMZbXzQy9TgH0lXzN9YdVf3m7g4c2m2u8v0v7xZUz6iY6Yw6xZ3X9k2x6X" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .results-box { white-space: pre; line-height: 1.2rem; height: calc(1.2rem * 10); overflow: auto; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div class="max-w-7xl mx-auto p-4">
+    <header class="mb-4">
+      <h1 class="text-2xl font-semibold">MySQL Schema Explorer</h1>
+    </header>
+    {% block content %}{% endblock %}
+    <footer class="mt-8 text-xs text-slate-500">
+      <p>Read-only by default. Exports expire after {{ (EXPORT_TTL_MIN or 60) }} minutes.</p>
+    </footer>
+  </div>
+  <script>
+    // Initialize CodeMirror if present
+    document.addEventListener("DOMContentLoaded", function () {
+      var ta = document.getElementById("sql");
+      if (ta) {
+        var cm = CodeMirror.fromTextArea(ta, {
+          lineNumbers: true, mode: "text/x-sql", viewportMargin: Infinity
+        });
+        // sync content on submit
+        const form = document.getElementById("sql-form");
+        if (form) {
+          form.addEventListener("submit", function () {
+            ta.value = cm.getValue();
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

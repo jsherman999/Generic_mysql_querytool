@@ -1,0 +1,13 @@
+version: "3.9"
+services:
+  schema-explorer:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - CONN_TTL_MIN=30
+      - EXPORT_TTL_MIN=60
+      - MAX_EXPORT_MB=1024
+    restart: unless-stopped

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+  <!-- Sidebar schema -->
+  <aside class="bg-white rounded-md shadow p-4 lg:col-span-1">
+    <div class="flex items-center justify-between">
+      <h2 class="font-medium">Schema: <span class="font-mono">{{ schema.database }}</span></h2>
+      <a href="/db?conn={{ conn }}&refresh=1" class="text-sm text-sky-700">Refresh</a>
+    </div>
+    <div class="mt-2">
+      {% for t in schema.tables %}
+      <details class="mb-2">
+        <summary class="cursor-pointer font-mono">{{ t.name }} <span class="text-xs text-slate-500">({{ t.type }})</span></summary>
+        <table class="w-full text-xs mt-1">
+          <thead><tr class="text-slate-500"><th class="text-left">Column</th><th class="text-left">Type</th><th>Null</th><th>Key</th></tr></thead>
+          <tbody>
+          {% for c in t.columns %}
+            <tr class="border-b">
+              <td class="font-mono">{{ c.name }}</td>
+              <td class="font-mono">{{ c.type }}</td>
+              <td class="text-center">{{ "✓" if c.nullable else "✕" }}</td>
+              <td class="text-center">
+                {% if c.pk %}<span title="Primary Key">PK</span>{% endif %}
+                {% if c.fk %}<span title="Foreign Key → {{ c.fk[0] }}.{{ c.fk[1] }}">FK</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </details>
+      {% endfor %}
+    </div>
+    <div class="mt-4">
+      <a class="text-sm text-rose-700" href="/disconnect?conn={{ conn }}">Disconnect</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <section class="lg:col-span-3 space-y-4">
+    <form id="sql-form" hx-post="/api/sql?conn={{ conn }}" hx-target="#results" hx-swap="outerHTML" class="bg-white rounded-md shadow p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-medium">SQL Runner</h2>
+        <label class="text-sm">
+          <input type="checkbox" name="allow_writes" class="mr-1">
+          Allow writes (dangerous)
+        </label>
+      </div>
+      <textarea id="sql" name="sql" rows="8" class="w-full border rounded p-2 font-mono" placeholder="SELECT * FROM table LIMIT 100;"></textarea>
+      <div>
+        <button class="btn">Run</button>
+      </div>
+    </form>
+
+    <div id="results">
+      {% include "partials/results.html" with context %}
+    </div>
+  </section>
+</div>
+<style>
+  .btn { background:#0ea5e9; color:white; padding:0.5rem 1rem; border-radius:0.375rem; }
+  .btn:hover{ background:#0284c7; }
+</style>
+{% endblock %}

@@ -1,0 +1,22 @@
+<div class="bg-white rounded-md shadow p-4">
+  <h3 class="font-medium mb-2">Results</h3>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div>
+      <h4 class="text-sm text-slate-600 mb-1">Output</h4>
+      <pre class="results-box border rounded p-2 bg-slate-50">{% if res and res.output_lines %}{{ "\n".join(res.output_lines) }}{% else %}(no output){% endif %}</pre>
+    </div>
+    <div>
+      <h4 class="text-sm text-slate-600 mb-1">Errors</h4>
+      <pre class="results-box border rounded p-2 bg-slate-50">{% if res and res.error %}{{ res.error }}{% else %}(no errors){% endif %}</pre>
+    </div>
+  </div>
+  <div class="mt-3 text-sm text-slate-600 flex flex-wrap items-center gap-3">
+    <span>Duration: {{ (res.duration_ms if res else 0) }} ms</span>
+    <span>Rows: {{ (res.rowcount if res else 0) }}</span>
+    {% if res and res.truncated %}<span class="text-amber-600">Shown first 100 lines only.</span>{% endif %}
+    {% if res and res.export_job %}
+      <a class="text-sky-700" href="{{ res.export_job.csv }}">Download CSV</a>
+      <a class="text-sky-700" href="{{ res.export_job.json }}">Download JSON</a>
+    {% endif %}
+  </div>
+</div>
